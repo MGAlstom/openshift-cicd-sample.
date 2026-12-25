@@ -1,0 +1,31 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: cleanup
+spec:
+  workspaces:
+    - name: source
+  steps:
+    - name: cleanup
+      image: alpine:3.20
+      script: |
+        #!/bin/sh
+        set -eu
+        rm -rf /workspace/source/* /workspace/source/.[!.]* /workspace/source/..?* || true
+---
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: nose
+spec:
+  workspaces:
+    - name: source
+  steps:
+    - name: run-nose-tests
+      image: python:3.11-slim
+      workingDir: /workspace/source
+      script: |
+        #!/bin/sh
+        set -eu
+        pip install -r requirements.txt
+        nosetests -v tests
